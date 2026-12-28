@@ -1,0 +1,28 @@
+digraph G { rankdir=TB; nodesep=0.45; ranksep=0.5; fontname="Helvetica"; compound=true;
+ node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12, fillcolor=white, color="#5b6b7a"];
+ edge [fontname="Helvetica", fontsize=10, color="#5b6b7a"];
+ start [label="Booked visit", shape=oval, fillcolor="#eeeeee"];
+ subgraph cluster_a { label="Agent 1: Calling"; style="rounded,filled"; color="#e3eefb";
+   dial [label="dial\nplay menu, wait"]; handle_key [label="handle_key\nsave response"]; }
+ subgraph cluster_b { label="Agent 2: Detail"; style="rounded,filled"; color="#e4f4e8";
+   ask_details [label="ask_details\nask one question, wait"]; read_details [label="read_details\nreply to JSON"]; answer_question [label="answer_question\nRAG: FAQ + prices"]; }
+ subgraph cluster_c { label="Agent 3: Decision"; style="rounded,filled"; color="#fdf0dc";
+   decide [label="decide\nrules, book the slot, log reason"]; human_handoff [label="human_handoff\npause for a person"]; apply_human [label="apply_human_decision"]; }
+ done [label="Call ends", shape=oval, fillcolor="#eeeeee"];
+ build [label="build_schedule (after all calls)\nfill free slots from the waiting list", fillcolor="#fdf0dc"];
+ start->dial; dial->handle_key;
+ handle_key->dial [label="wrong key / no answer,\ntries left"];
+ handle_key->ask_details [label="1 or 3"];
+ handle_key->read_details [label="spoke instead"];
+ handle_key->decide [label="2, or no tries left"];
+ ask_details->read_details;
+ read_details->ask_details [label="something missing\nor unclear"];
+ read_details->answer_question [label="asked a question"];
+ answer_question->ask_details [label="more to ask"];
+ answer_question->decide [label="done"];
+ read_details->decide [label="complete, danger,\ndo not call, cancel"];
+ read_details->dial [label="no choice made yet", style=dashed];
+ decide->ask_details [label="slot full:\noffer others"];
+ decide->human_handoff [label="unclear, urgent,\nunanswered"];
+ human_handoff->apply_human->done; decide->done [label="clear case"]; done->build;
+}
