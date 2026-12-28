@@ -46,7 +46,9 @@ Run the tests with `python -m pytest`. They need PostgreSQL, and they reset its 
 
 1. **Calling agent** (`app/agents/calling.py`) plays the menu and saves every response. A wrong key gets up to 3 tries. No answer gets 2 calls.
 2. **Detail agent** (`app/agents/detail.py`) asks for the problem, landmark and time. LangChain turns each reply into JSON (`app/schemas.py`). Questions go to RAG (`app/rag.py`).
-3. **Decision agent** (`app/agents/decision.py`) The submitted results use Gemini (`gemini-3.5-flash-lite`). If it fails or is too slow, the built-in rule parser answers instead. In the full run, Gemini read 11 of 12 replies and the rule parser read one.
+3. **Decision agent** (`app/agents/decision.py`) confirms, moves, releases or holds the visit, with a one-line reason. After all calls it fills free slots from the waiting list.
+
+The submitted results use Gemini (`gemini-3.5-flash-lite`). If it fails or is too slow, the built-in rule parser answers instead.
 
 `app/graph.py` connects them. Each time the graph needs a person, customer or staff, `interrupt()` pauses it and PostgreSQL stores the state. A real phone webhook could resume the same graph without changing the agents.
 
